@@ -1,0 +1,64 @@
+
+# NODUS — Data Feasibility Assessment
+
+## 1. Main candidate
+
+Dataset: SEER Research Plus
+Provider: National Cancer Institute
+
+Official documentation:
+https://seer.cancer.gov/data-software/documentation/
+
+## 2. Candidate variables
+
+| Variable | Initial role |
+|---|---|
+| Age at Diagnosis | Potential predictor |
+| Histologic Type ICD-O-3 | Potential predictor |
+| Primary Site | Potential predictor |
+| Grade Clinical | Timing verification required |
+| Tumor Size | Timing verification required |
+| Regional Nodes Positive | Outcome definition |
+| Regional Nodes Examined | Outcome verification |
+| Grade Pathological | Postoperative information |
+| Scope Regional LN Surgery | Post-diagnostic information |
+
+## 3. Target definition
+
+Proposed target:
+lymph_node_metastasis
+
+- 1: Regional lymph node metastasis confirmed.
+- 0: Regional lymph nodes examined and negative.
+- Exclude or separately classify cases with unknown
+  nodal status or no pathological assessment.
+
+Important:
+SEER Regional Nodes Positive uses special codes.
+These must be interpreted according to the official
+SEER coding manual, not treated as ordinary numbers.
+
+## 4. Potential limitations
+
+- Missing clinical variables.
+- Different histological subtypes.
+- Changes in coding across diagnosis years.
+- Missing pathological confirmation.
+- Limited availability of preoperative information.
+
+## 5. Methodological requirements
+
+- Separate predictors from outcome variables.
+- Verify when each variable becomes available.
+- Avoid postoperative information in preoperative models.
+- Document missing data.
+- Assess the number of cases in each histological group.
+
+## 6. Current conclusion
+
+SEER is a promising candidate for NODUS.
+
+Its suitability for preoperative prediction has
+not yet been established.
+
+Further data availability assessment is required.
