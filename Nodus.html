@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>Nodus | Groin node research</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:3vw;background:#f3f6f5;color:#14333e;font:16px/1.5 system-ui}header,section,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}header{border-bottom:1px solid #ccdcd9;padding-bottom:18px}strong{font-size:23px;letter-spacing:4px}small,summary{color:#396065}h1{font:normal clamp(32px,4vw,48px) Georgia;margin-bottom:8px}h2{font-size:20px;margin-top:0}aside{background:#fff2dc;color:#70420a;padding:15px 20px;border-radius:10px;margin:20px 0}main{display:grid;grid-template-columns: minmax(290px,2fr) 3fr;gap:20px}article{background:white;border:1px solid #dae4e2;border-radius:18px;padding:24px;min-width:0}input,select,button,.file{display:block;width:100%;padding:11px;border:1px solid #aec5c2;border-radius:8px;background:white;color:inherit;font:inherit;margin:5px 0 15px}button,.file,summary{cursor:pointer}button,.file{text-align:center;background:#096761;color:white;border:0}button.secondary{background:#e8f3f0;color:#14514d}.bar{height:8px;background:#edf2f2;border-radius:5px;margin:9px 0 4px}.bar div{height:100%;background:#12827b;border-radius:5px}.item{margin:21px 0}b{white-space:nowrap}footer{margin-top:22px}#error{color:#982e10}input[type=file]{font-size:14px}a{color:#096761} @media(max-width:740px){main{display:block}article{margin-bottom:14px}header{flex-wrap:wrap}}
+</style>
+<header><strong>◈ NODUS</strong><small>Research workspace　 /　 Local processing</small></header>
+<h1>Groin lymph node involvement</h1>
+Vulvar squamous cell carcinoma · Published cohort of 70 cases
+<aside><b>Research only.</b> These percentages describe groups in one study. They cannot estimate an individual’s risk or guide sentinel node biopsy, lymph node removal or other treatment.</aside>
+<main><article><h2>Case characteristics</h2>
+<p>Use synthetic or approved de-identified data only. No names, dates or identifiers.</p>
+<form id="profile" autocomplete="off">
+<label>Tumor diameter (mm)<input type="number" step="any" min="0" placeholder="Unknown"></label>
+<label>Invasion depth (mm)<input type="number" step="any" min="0" placeholder="Unknown"></label>
+<label>HPV classification<select><option value="">Unknown</option><option value="0">HPV-associated</option><option value="1">HPV-independent</option></select></label>
+<label>p53 immunohistochemistry<select><option value="">Unknown</option><option value="0">Normal</option><option value="1">Abnormal</option></select></label>
+</form>
+<section><button id="sample">Try example</button><button class="secondary" id="clear">Clear all</button></section>
+<details open><summary>Import CSV locally</summary>
+<small>Up to 500 rows. Use positive millimeters and 1 for yes or 0 for no. Leave unknowns blank. Use plain, unquoted values.</small>
+<input id="file" type="file" accept=".csv" aria-label="Import profiles">
+<a download="profiles.csv" href="data:text/csv,diameter_mm,invasion_mm,hpv_independent,p53_abnormal%0A">Download blank CSV</a>
+<div id="choose" hidden><label>Imported row<select id="pick"></select></label></div></details><div role="alert" id="error"></div></article>
+<article><h2>Observed node positivity</h2>
+<p>Each bar shows one factor separately. Groups overlap. Do not combine their percentages.</p>
+<div aria-live="polite" id="results"></div>
+<small>Ranges are 95% Wilson intervals for observed proportions. They do not account for selection bias.</small>
+<hr style="border:1px solid #edf2f2;margin:24px 0">
+<details open><summary>Why there is no surgical recommendation</summary>
+<p>The strongest model reached a cross-validated ROC AUC of only 0.605. Neither model has external validation. The study recorded node involvement and did not test who benefits from surgery. Treatment decisions require specialist assessment.</p></details>
+</article></main>
+<footer><small>Peñuelas, Sisuashvili et al. (2026) · DOI 10.3389/fimmu.2026.1922286 · Data 10.5281/zenodo.23954483 · CC BY 4.0 · Recalculated subgroup rates.<br>Inputs stay in this tab. The app has no server, analytics or persistent storage. Clear the form after use.</small></footer>
+<script>
+const el=id=>document.getElementById(id), fields=Array.from(el('profile').elements);
+const groups=[
+[['Diameter ≤25 mm',13,36],['Diameter >25 mm',16,34]],
+[['Invasion ≤5 mm',9,32],['Invasion >5 mm',20,38]],
+[['HPV-associated',5,18],['HPV-independent',24,52]],
+[['Normal p53',9,28],['Abnormal p53',20,42]]];
+function bar([label,k,n]){
+ const p=k/n,z=1.96,d=1+z*z/n,m=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+ const pct=v=>(100*v).toFixed(1)+'%';
+ return '<div class="item"><div class="row">'+label+'<b>'+pct(p)+'</b></div><div class="bar"><div style="width:'+pct(p)+'"></div></div><small>'+k+' of '+n+' positive · 95% CI '+pct(m-h)+' – '+pct(m+h)+'</small></div>';
+}
+function render(){
+ let html=bar(['Entire published cohort',29,70]);
+ fields.forEach((f,i)=>{
+ if(f.value!=='' && f.checkValidity() && (i>=2 || +f.value>0))
+ html+=bar(groups[i][i<2?Number(+f.value>[25,5][i]):+f.value]);
+ });
+ el('results').innerHTML=html+(fields.every(f=>!f.value)?'<p>Enter a characteristic to see the corresponding study group.</p>':'');
+}
+function parse(text){
+ const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+ if(lines.shift()!=='diameter_mm,invasion_mm,hpv_independent,p53_abnormal'||!lines.length||lines.length>500)throw Error('Use the exact template with 1–500 rows.');
+ return lines.map((line,i)=>{
+ const r=line.split(',').map(v=>v.trim());
+ if(r.length!==4||!r.some(Boolean)||r.some((v,j)=>v!==''&&(j<2?!/^\d+(\.\d+)?$/.test(v)||!Number.isFinite(+v)||+v<=0:! /^[01]$/.test(v))))throw Error('Check CSV line '+(i+2)+'. No rows imported.');
+ return r;
+ });
+}
+let rows=[],revision=0;
+function fill(row){fields.forEach((f,i)=>f.value=row[i]);el('error').textContent='';render()}
+function clearAll(){
+ revision++;rows=[];el('file').value='';el('pick').replaceChildren();el('choose').hidden=true;
+ fields.forEach(f=>f.disabled=false);fill(['','','','']);
+}
+el('profile').onsubmit=e=>e.preventDefault();
+el('profile').oninput=()=>{el('error').textContent=fields.slice(0,2).some(f=>!f.validity.valid||f.value!==''&&+f.value<=0)?'Only positive measurements are included.':'';render()};
+el('sample').onclick=()=>{clearAll();fill(['22','6','0','0'])};
+el('clear').onclick=clearAll;
+el('pick').onchange=e=>fill(rows[e.target.selectedIndex]);
+el('file').onchange=async e=>{
+ const file=e.target.files[0];clearAll();const token=revision;if(!file)return;
+ try{
+ if(file.size>100000)throw Error('File exceeds 100 KB.');
+ const text=await file.text();if(token!==revision)return;
+ rows=parse(text);
+ rows.forEach((_,i)=>el('pick').add(new Option('Row '+(i+1)+' of '+rows.length,i)));
+ el('choose').hidden=false;fields.forEach(f=>f.disabled=true);fill(rows[0]);
+ }catch(err){if(token===revision)el('error').textContent=err.message}
+};
+window.addEventListener('pagehide',clearAll);clearAll();
+</script></html>
