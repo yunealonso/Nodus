@@ -18,7 +18,7 @@ Peñuelas, Sisuashvili et al. Plasmacytoid dendritic cells and M2 macrophages ar
 
 20 of 38 cases with invasion >5 mm were node positive versus 9 of 32 with invasion ≤5 mm. The adjusted odds ratio was 2.48 (bootstrap percentiles 0.91–7.65). All four ranges included 1. Discrimination was weak (random forest AUC 0.605, logistic AUC 0.578). Results depend on a small selected sample and one fold split. No reliable model superiority or clinical utility established. This secondary analysis requires independent replication.
 
-# Nodus
+# The idea
 Which clinical and primary-tumor characteristics are associated with pathologically confirmed inguinofemoral lymph node metastasis in vulvar cancer?
 
 The bundled demo uses invented distributions and a programmed relationship between predictors and outcome. It tests the software only. Open demo/report.html offline or regenerate it in a fresh directory.
