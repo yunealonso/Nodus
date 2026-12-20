@@ -31,5 +31,5 @@ Initial development and research phase.
 
 ## Disclaimer
 
-NODUS is an academic research project.
-It is not intended for clinical decision-making.
+NODUS is being developed as an academic research project.
+It is not intended for clinical decision-making, yet.
