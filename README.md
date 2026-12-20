@@ -1,4 +1,6 @@
-# Nodus | Public cohort analysis
+# Nodus 
+
+Machine learning program to predict and diagnose metastasis of vulvar cancer in the lymphatic system.
 
 Open study/report.html for the real-data results. After installing requirements as described below, reproduce them with
 
